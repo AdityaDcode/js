@@ -1,0 +1,845 @@
+
+------------------prg1------------------------------------------------
+const express = require("express");
+const app = express();
+const port = 3000;
+
+app.use(express.json());
+
+let books = [
+  { id: 1, title: "The Lord of the Rings", author: "J.R.R. Tolkien", price: 25.00, quantity: 10 },
+  { id: 2, title: "Pride and Prejudice", author: "Jane Austen", price: 18.50, quantity: 5 },
+  { id: 3, title: "To Kill a Mockingbird", author: "Harper Lee", price: 20.00, quantity: 7 }
+];
+
+app.get("/books", (req, res) => {
+  res.status(200).json(books);
+});
+
+app.get("/books/:id", (req, res) => {
+  const book = books.find(b => b.id === parseInt(req.params.id));
+  if (book) {
+    res.status(200).json(book);
+  } else {
+    res.status(404).send("Book not found");
+  }
+});
+
+app.post("/books", (req, res) => {
+  const newBook = {
+    id: books.length + 1,
+    title: req.body.title,
+    author: req.body.author,
+    price: req.body.price,
+    quantity: req.body.quantity
+  };
+  books.push(newBook);
+  res.status(201).json(newBook);
+});
+
+app.put("/books/:id", (req, res) => {
+  res.send("In the put method");
+});
+
+app.patch("/books/:id", (req, res) => {
+  res.send("In the patch method");
+});
+
+app.delete("/books/:id", (req, res) => {
+  const initialLength = books.length;
+  books = books.filter(book => book.id !== parseInt(req.params.id));
+
+  if (books.length === initialLength) {
+    return res.status(404).json({ message: "Book not found" });
+  }
+
+  res.status(200).json({ message: "Book deleted successfully" });
+});
+
+app.listen(port, () => {
+  console.log(`Server is running at http://localhost:${port}`);
+});
+
+---------------------------------------------prg2------------------------------------------------------------------------------------------------------------
+index.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Information</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+        }
+        form {
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border-radius: 3px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #007BFF;
+            color: #fff;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Student Information Forms</h2>
+
+        <form action="/submit-get" method="get">
+            <h3>Using GET Method</h3>
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required>
+
+            <label for="branch">Branch:</label>
+            <input type="text" id="branch" name="branch" required>
+
+            <label for="semester">Semester:</label>
+            <select id="semester" name="semester" required>
+                <option value="">Select</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+            </select>
+
+            <button type="submit">Submit (GET)</button>
+        </form>
+
+        <form action="/submit-post" method="post">
+            <h3>Using POST Method</h3>
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required>
+
+            <label for="branch">Branch:</label>
+            <input type="text" id="branch" name="branch" required>
+
+            <label for="semester">Semester:</label>
+            <select id="semester" name="semester" required>
+                <option value="">Select</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+            </select>
+
+            <button type="submit">Submit (POST)</button>
+        </form>
+    </div>
+</body>
+</html>
+
+
+server.js
+
+const express = require('express');
+const path = require('path');
+const app = express();
+const port = 3000;
+
+app.use(express.urlencoded({ extended: true }));
+
+
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+
+app.get('/submit-get', (req, res) => {
+    const name = req.query.name;
+    const branch = req.query.branch;
+    const semester = req.query.semester;
+
+    const htmlResponse = `
+        <h2>Student Information (GET)</h2>
+        <p>Name: <b>${name}</b></p>
+        <p>Branch: <u>${branch}</u></p>
+        <p>Semester: ${semester}</p>
+        <a href="/">Go Back</a>
+    `;
+    res.send(htmlResponse);
+});
+
+
+app.post('/submit-post', (req, res) => {
+    const name = req.body.name;
+    const branch = req.body.branch;
+    const semester = req.body.semester;
+
+    const htmlResponse = `
+        <h2>Student Information (POST)</h2>
+        <p>Name: <b>${name}</b></p>
+        <p>Branch: <u>${branch}</u></p>
+        <p>Semester: ${semester}</p>
+        <a href="/">Go Back</a>
+    `;
+    res.send(htmlResponse);
+});
+
+app.listen(port, () => {
+    console.log(`Server running at http://localhost:${port}`);
+});
+
+
+-------------------------------------------------prg3----------------------------------------------------------------
+
+header.js
+
+import React, { Component } from 'react';
+
+class Header extends Component {
+  render() {
+    return (
+      <div className="header">
+        <h2>Resume Details</h2>
+        <p><b>Name:</b> {this.props.name}</p>
+        <p><b>Address:</b> {this.props.address}</p>
+        <p><b>Phone:</b> {this.props.phone}</p>
+        <p><b>Email:</b> {this.props.email}</p>
+      </div>
+    );
+  }
+}
+
+export default Header;
+
+education.js
+
+function Education() {
+  return (
+    <div className="section">
+      <h3>Education</h3>
+      <table border="1">
+        <tr>
+          <th>Name</th>
+          <th>Place</th>
+          <th>Education</th>
+          <th>Grade</th>
+        </tr>
+        <tr>
+          <td>National Public School</td>
+          <td>Bengaluru</td>
+          <td>10th</td>
+          <td>A+</td>
+        </tr>
+        <tr>
+          <td>Indian Institute of Science</td>
+          <td>Bengaluru</td>
+          <td>Under Graduate</td>
+          <td>9.8</td>
+        </tr>
+      </table>
+    </div>
+  );
+}
+
+export default Education;
+
+experience.js
+
+function Experience(props) {
+  return (
+    <div className="section">
+      <h3>Experience</h3>
+      <p>{props.details}</p>
+    </div>
+  );
+}
+
+export default Experience;
+
+
+app.js
+
+
+
+import Header from './components/Header';
+import Experience from './components/Experience';
+import Education from './components/Education';
+import './App.css';
+
+function App() {
+  return (
+    <div className="container">
+      <Header
+        name="Prashanth K"
+        address="Kengeri"
+        phone="1234567890"
+        email="prashanthk@rvce.edu.in"
+      />
+
+      <Experience details="Fresher with good knowledge of React and Web Development." />
+
+      <Education />
+    </div>
+  );
+}
+
+export default App;
+-------------------------------------------------------------prg4-----------------------------------------------------------------------------------------------------
+import React, { Component } from 'react';
+
+/* Show Students */
+class StudentsTable extends Component {
+  render() {
+    return (
+      <table border="1">
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Branch</th>
+        </tr>
+        {this.props.students.map((s, i) => (
+          <tr key={i}>
+            <td>{s.id}</td>
+            <td>{s.name}</td>
+            <td>{s.branch}</td>
+          </tr>
+        ))}
+      </table>
+    );
+  }
+}
+
+/* Add Student */
+class StudentAddSubmit extends Component {
+  state = { id: '', name: '', branch: '' };
+
+  handleChange = (e) => {
+    this.setState({ [e.target.name]: e.target.value });
+  };
+
+  add = (e) => {
+    e.preventDefault();
+    this.props.addStudent(this.state);
+  };
+
+  render() {
+    return (
+      <form onSubmit={this.add}>
+        <input name="id" placeholder="ID" onChange={this.handleChange} />
+        <input name="name" placeholder="Name" onChange={this.handleChange} />
+        <input name="branch" placeholder="Branch" onChange={this.handleChange} />
+        <button>Add</button>
+      </form>
+    );
+  }
+}
+
+/* Parent Component */
+class StudentListTable extends Component {
+  state = { students: [] };
+
+  componentDidMount() {
+    this.setState({
+      students: [
+        { id: 1, name: 'Amit', branch: 'CSE' },
+        { id: 2, name: 'Ravi', branch: 'ECE' }
+      ]
+    });
+  }
+
+  addStudent = (stu) => {
+    this.setState({ students: [...this.state.students, stu] });
+  };
+
+  render() {
+    return (
+      <div>
+        <h2>Student Registration Portal</h2>
+        <StudentAddSubmit addStudent={this.addStudent} />
+        <StudentsTable students={this.state.students} />
+      </div>
+    );
+  }
+}
+
+export default StudentListTable;
+
+
+
+----------------------------------------------------------------------------prg5---------------------------------------------------------------------------
+
+import React, { Component } from "react";
+
+class RegistrationForm extends Component {
+  state = {
+    name: "",
+    email: "",
+    password: "",
+    errors: {}
+  };
+
+  handleChange = (e) => {
+    this.setState({ [e.target.name]: e.target.value });
+  };
+
+  handleSubmit = (e) => {
+    e.preventDefault();
+    let errors = {};
+
+    if (this.state.name.length < 3)
+      errors.name = "Name must be at least 3 characters";
+
+    if (!this.state.email.includes("@"))
+      errors.email = "Email is not valid";
+
+    if (this.state.password.length < 6)
+      errors.password = "Password must be at least 6 characters";
+
+    this.setState({ errors });
+
+    if (Object.keys(errors).length === 0)
+      alert("Registration Successful");
+  };
+
+  render() {
+    return (
+      <div>
+        <h2>Registration Form</h2>
+
+        <form onSubmit={this.handleSubmit}>
+          <input
+            name="name"
+            placeholder="Name"
+            onChange={this.handleChange}
+          />
+          <br />
+          <span>{this.state.errors.name}</span>
+          <br /><br />
+
+          <input
+            name="email"
+            placeholder="Email"
+            onChange={this.handleChange}
+          />
+          <br />
+          <span>{this.state.errors.email}</span>
+          <br /><br />
+
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            onChange={this.handleChange}
+          />
+          <br />
+          <span>{this.state.errors.password}</span>
+          <br /><br />
+
+          <button>Register</button>
+        </form>
+      </div>
+    );
+  }
+}
+
+export default RegistrationForm;
+
+
+
+---------------------------------------------------------------------prg6----------------------------------------------------------------------------------
+
+frontend
+
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+
+function Inventory() {
+  const [items, setItems] = useState([]);
+  const [id, setId] = useState("");
+  const [name, setName] = useState("");
+  const [qty, setQty] = useState("");
+  const [price, setPrice] = useState("");
+
+  // Load data when page loads
+  useEffect(() => {
+    axios.get("http://localhost:8000/inventory")
+      .then(res => setItems(res.data));
+  }, []);
+
+  // Add new product
+  const submit = () => {
+    axios.post("http://localhost:8000/add", {
+      id,
+      prodname: name,
+      qty,
+      price
+    }).then(res => setItems(res.data));
+  };
+
+  return (
+    <div>
+      <h2>Inventory Management</h2>
+
+      <table border="1">
+        <tr>
+          <th>ID</th><th>Name</th><th>Qty</th><th>Price</th>
+        </tr>
+        {items.map((p, i) => (
+          <tr key={i}>
+            <td>{p.id}</td>
+            <td>{p.prodname}</td>
+            <td>{p.qty}</td>
+            <td>{p.price}</td>
+          </tr>
+        ))}
+      </table>
+
+      <h3>Add Product</h3>
+      <input placeholder="ID" onChange={e => setId(e.target.value)} />
+      <input placeholder="Name" onChange={e => setName(e.target.value)} />
+      <input placeholder="Qty" onChange={e => setQty(e.target.value)} />
+      <input placeholder="Price" onChange={e => setPrice(e.target.value)} />
+      <button onClick={submit}>Add</button>
+    </div>
+  );
+}
+
+export default Inventory;
+
+
+
+backend
+
+
+const express = require("express");
+const cors = require("cors");
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+let inventory = [
+  { id: 1, prodname: "prod1", qty: 12, price: 12 },
+  { id: 2, prodname: "prod2", qty: 10, price: 13 }
+];
+
+// Send inventory
+app.get("/inventory", (req, res) => {
+  res.json(inventory);
+});
+
+// Add inventory
+app.post("/add", (req, res) => {
+  inventory.push(req.body);
+  res.json(inventory);
+});
+
+app.listen(8000, () => {
+  console.log("Server running on port 8000");
+});
+
+
+
+
+
+--------------------------------------------------------------------------------------prg9--------------------------------------------------------------------------------------------
+
+app.js
+
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import EmployeeForm from "./EmployeeForm";
+import "./App.css";
+
+
+const API_URL = "http://localhost:5000/employees";
+
+function App() {
+ 
+  const [employees, setEmployees] = useState([]);
+
+  
+  const [currentEmployee, setCurrentEmployee] = useState(null);
+
+  
+  useEffect(() => {
+    fetchEmployees();
+  }, []);
+
+
+  const fetchEmployees = async () => {
+    const response = await axios.get(API_URL);
+    setEmployees(response.data);
+  };
+
+ 
+  const handleSave = async (employee) => {
+    if (employee.id) {
+   
+      await axios.put(`${API_URL}/${employee.id}`, employee);
+    } else {
+     
+      await axios.post(API_URL, employee);
+    }
+    fetchEmployees();
+    setCurrentEmployee(null);
+  };
+
+ 
+  const handleDelete = async (id) => {
+    await axios.delete(`${API_URL}/${id}`);
+    fetchEmployees();
+  };
+
+ 
+  if (currentEmployee) {
+    return (
+      <EmployeeForm
+        employee={currentEmployee}
+        onSave={handleSave}
+        onCancel={() => setCurrentEmployee(null)}
+      />
+    );
+  }
+
+
+  return (
+    <div className="container">
+      <h2>Employees List</h2>
+
+      <button onClick={() => setCurrentEmployee({ firstName: "", lastName: "", email: "" })}>
+        Add Employee
+      </button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Email</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {employees.map((emp) => (
+            <tr key={emp.id}>
+              <td>{emp.firstName}</td>
+              <td>{emp.lastName}</td>
+              <td>{emp.email}</td>
+              <td>
+                <button onClick={() => setCurrentEmployee(emp)}>Edit</button>
+                <button onClick={() => handleDelete(emp.id)}>Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default App;
+
+
+employeeform.js
+
+
+import React, { useState } from "react";
+
+function EmployeeForm({ employee, onSave, onCancel }) {
+  const [formData, setFormData] = useState(employee);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave(formData);
+  };
+
+  return (
+    <div className="container">
+      <h2>{formData.id ? "Edit Employee" : "Add Employee"}</h2>
+
+      <form onSubmit={handleSubmit}>
+        <input
+          name="firstName"
+          placeholder="First Name"
+          value={formData.firstName}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          name="lastName"
+          placeholder="Last Name"
+          value={formData.lastName}
+          onChange={handleChange}
+          required
+        />
+
+        <input
+          name="email"
+          placeholder="Email"
+          value={formData.email}
+          onChange={handleChange}
+          required
+        />
+
+        <button type="submit">Save</button>
+        <button type="button" onClick={onCancel}>Cancel</button>
+      </form>
+    </div>
+  );
+}
+
+export default EmployeeForm;
+
+
+
+----------------------------------------------------prg10----------------------------------------------------------------------------------
+import React from "react";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+
+import Home from "./pages/Home";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <div>
+        <h1>My App</h1>
+
+        <nav>
+          <Link to="/">Home</Link> |{" "}
+          <Link to="/about">About</Link> |{" "}
+          <Link to="/contact">Contact</Link>
+        </nav>
+
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+        </Routes>
+      </div>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+
+
+------------------------------------------prg 7---------------------------------------------------------------------------------------
+PROGRAM 7: MongoDB Queries – Comparison, Logical & Array Selectors
+
+Steps: 1. Open MongoDB shell: mongosh
+
+2.  Create database and insert data:
+
+use company
+
+db.employees.insertMany([ { employee_id:101, name:“Sonia Rao”,
+department:“Engineering”, salary:50000, hire_date:new
+Date(“2023-01-15”), performance_score:4.2, status:“Active” }, {
+employee_id:102, name:“Rajesh Kumar”, department:“HR”, salary:60000,
+hire_date:new Date(“2022-03-10”), performance_score:4.5, status:“Active”
+}, { employee_id:103, name:“Anita Singh”, department:“Engineering”,
+salary:120000, hire_date:new Date(“2021-06-01”), performance_score:4.8,
+status:“Active” }, { employee_id:104, name:“Priya Mehta”,
+department:“Sales”, salary:85000, hire_date:new Date(“2020-09-20”),
+performance_score:3.9, status:“On Leave” }, { employee_id:105,
+name:“Vikram Reddy”, department:“Sales”, salary:95000, hire_date:new
+Date(“2024-08-01”), performance_score:4.1, status:“On Leave” }])
+
+3.  Comparison Selector: db.employees.find({ salary: { $gt: 90000, $lte:
+    120000 } })
+
+4.  Logical Selectors: AND: db.employees.find({
+    department:“Engineering”, performance_score:{ $gte:4.5 } })
+
+OR: db.employees.find({ $or:[ {department:“HR”}, {salary:{ $gt:100000 }}
+] })
+
+NOT: db.employees.find({ status:{ $ne:“On Leave” } })
+
+5.  Array Selector: db.employees.find({ department:{ $in:[“HR”,“Sales”]
+    } })
+
+6.  Complex Query: db.employees.find({ status:“Active”, department:{
+    $in:[“Engineering”,“Sales”] }, hire_date:{ $lt:new
+    Date(“2024-01-01”) } })
+
+
+
+------------------------------------------------------------prg 8----------------------------------------------------------------------------
+
+
+PROGRAM 8 – Aggregation Pipeline with Text Search
+Step 1: Open MongoDB Shell
+mongosh
+
+Step 2: Create Database & Insert Data
+use catalogDB
+
+db.catalog.insertMany([
+ { item_id:"A001", name:"Classic Leather Backpack", description:"Durable leather backpack with multiple compartments, perfect for daily commute or light travel.", tags:["leather","backpack","travel","work"], price:120, in_stock:true },
+ { item_id:"A002", name:"Ergonomic Office Chair", description:"Adjustable office chair with lumbar support and breathable mesh, ideal for long working hours.", tags:["office","chair","ergonomic","comfort"], price:280, in_stock:false },
+ { item_id:"A003", name:"Durable Cotton T-Shirt", description:"A soft and durable t-shirt made from 100% organic cotton. Eco-friendly and comfortable.", tags:["cotton","tshirt","organic","eco-friendly"], price:25, in_stock:true }
+])
+
+
+Check:
+
+db.catalog.find()
+
+Step 3: Create Text Index
+db.catalog.createIndex({
+  name:"text",
+  description:"text",
+  tags:"text"
+})
+
+Step 4: Aggregation Pipeline – Text Search
+db.catalog.aggregate([
+  {
+    $match:{
+      $text:{ $search:"durable backpack" }
+    }
+  },
+  {
+    $project:{
+      _id:0,
+      name:1,
+      price:1,
+      score:{ $meta:"textScore" }
+    }
+  }
+])
+
+Expected Output
+[
+ { "name":"Classic Leather Backpack", "price":120, "score":1.5 },
+ { "name":"Durable Cotton T-Shirt", "price":25, "score":0.75 }
+]
+
+
+
+
